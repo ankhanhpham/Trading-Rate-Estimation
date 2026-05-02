@@ -137,8 +137,9 @@ def _to_seconds(times: pd.Series) -> np.ndarray:
     if pd.api.types.is_numeric_dtype(times):
         return times.to_numpy(dtype=np.float64)
     ts = pd.to_datetime(times, errors="raise")
-    # int64 nanoseconds -> seconds
-    return ts.astype("int64").to_numpy().astype(np.float64) / 1e9
+    # Force ns resolution before int conversion (pandas 2.x may default to us/ms/s)
+    ts_ns = ts.astype("datetime64[ns]")
+    return ts_ns.astype("int64").to_numpy().astype(np.float64) / 1e9
 
 
 def estimate_trading_rate(
